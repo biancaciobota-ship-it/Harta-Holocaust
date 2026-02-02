@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <title>Holocaust – Hartă, Timeline și Activități</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f3f3f3;
+    }
+
+    h1 {
+      background: #1e1e1e;
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 10px;
+    }
+
+    #map {
+      height: 55vh;
+      width: 100%;
+    }
+
+    section {
+      background: white;
+      padding: 15px;
+      border-top: 2px solid #1e1e1e;
+    }
+
+    .timeline-event {
+      margin-bottom: 10px;
+    }
+
+    .question {
+      margin-bottom: 12px;
+    }
+
+    img.popup-img {
+      width: 100%;
+      margin-top: 5px;
+      border-radius: 4px;
+    }
+
+    button {
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .timeline {
+      background-color: #f9f9f9;
+      border-left: 4px solid #1e1e1e;
+      padding-left: 10px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Holocaust – Hartă, Timeline și Activități</h1>
+
+<div id="map"></div>
+
+<section>
+  <h2>Timeline – Evenimente importante</h2>
+  <div class="timeline">
+    <div class="timeline-event"><b>1933</b> – Hitler ajunge la putere în Germania; încep persecuțiile împotriva evreilor.</div>
+    <div class="timeline-event"><b>1935</b> – Legile de la Nürnberg: evreii își pierd drepturile civile.</div>
+    <div class="timeline-event"><b>1938</b> – Kristallnacht: atacuri violente împotriva evreilor și sinagogilor.</div>
+    <div class="timeline-event"><b>1939</b> – Începe Al Doilea Război Mondial; apar ghettourile în Polonia și Europa ocupată.</div>
+    <div class="timeline-event"><b>1941</b> – Einsatzgruppen încep execuțiile în masă în Europa de Est; Pogromul de la Iași.</div>
+    <div class="timeline-event"><b>1942</b> – Conferința de la Wannsee: „Soluția Finală” adoptată oficial.</div>
+    <div class="timeline-event"><b>1945</b> – Eliberarea lagărelor; Holocaustul se încheie.</div>
+  </div>
+</section>
+
+<section>
+  <h2>Activitate 1 – Explorează harta</h2>
+  <p>
+    Dă click pe fiecare marker de pe hartă. Citește informațiile despre lagăr
+    sau pogrom și observă:
+  </p>
+  <ul>
+    <li>tipul locației (concentrare / exterminare / pogrom)</li>
+    <li>țara unde se afla</li>
+    <li>rolul său în Holocaust</li>
+    <li>numărul aproximativ de victime</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Activitate 2 – Întrebări pe baza informațiilor de pe hartă</h2>
+
+  <div class="question">
+    1. Care lagăr este descris ca fiind cel mai mare lagăr de exterminare?<br>
+    <input type="radio" name="q1" id="q1c"> Auschwitz-Birkenau<br>
+    <input type="radio" name="q1"> Dachau<br>
+    <input type="radio" name="q1"> Iași
+  </div>
+
+  <div class="question">
+    2. Care dintre următoarele era lagăr de concentrare, nu de exterminare?<br>
+    <input type="radio" name="q2"> Treblinka<br>
+    <input type="radio" name="q2" id="q2c"> Dachau<br>
+    <input type="radio" name="q2"> Belzec
+  </div>
+
+  <div class="question">
+    3. Ce locație NU este lagăr, ci pogrom?<br>
+    <input type="radio" name="q3" id="q3c"> Iași<br>
+    <input type="radio" name="q3"> Sobibor<br>
+    <input type="radio" name="q3"> Majdanek
+  </div>
+
+  <div class="question">
+    4. Majoritatea lagărelor de exterminare prezentate se află în:<br>
+    <input type="radio" name="q4"> Germania<br>
+    <input type="radio" name="q4" id="q4c"> Polonia<br>
+    <input type="radio" name="q4"> Franța
+  </div>
+
+  <div class="question">
+    5. Care lagăr făcea parte din Operațiunea Reinhard?<br>
+    <input type="radio" name="q5" id="q5c"> Sobibor<br>
+    <input type="radio" name="q5"> Dachau<br>
+    <input type="radio" name="q5"> Iași
+  </div>
+
+  <button onclick="checkQuiz()">Verifică răspunsurile</button>
+  <p id="result"></p>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map("map").setView([50, 15], 4);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "© OpenStreetMap"
+}).addTo(map);
+
+const icon = new L.Icon({
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41]
+});
+
+const locations = [
+  {
+    name: "Auschwitz-Birkenau (Polonia)",
+    coords: [50.0359, 19.1783],
+    text: "Cel mai mare lagăr de exterminare nazist. Peste 1 milion de evrei au fost uciși aici.",
+    img: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Auschwitz_I_Arbeit_macht_frei_gate.jpg"
+  },
+  {
+    name: "Treblinka (Polonia)",
+    coords: [52.658, 22.025],
+    text: "Lagăr de exterminare unde aproximativ 900.000 de evrei au fost uciși.",
+    img: "https://upload.wikimedia.org/wikipedia/commons/7/7e/Treblinka_memorial.jpg"
+  },
+  {
+    name: "Sobibor (Polonia)",
+    coords: [51.567, 23.54],
+    text: "Lagăr de exterminare, parte a Operațiunii Reinhard.",
+    img: "https://upload.wikimedia.org/wikipedia/commons/0/0e/Sobibor_memorial.jpg"
+  },
+  {
+    name: "Belzec (Polonia)",
+    coords: [50.412, 23.198],
+    text: "Lagăr de exterminare. Aproximativ 500.000 de evrei au fost uciși aici.",
+    img: "https://upload.wikimedia.org/wikipedia/commons/3/36/Belzec_memorial.jpg"
+  },
+  {
+    name: "Majdanek (Polonia)",
+    coords: [51.232, 22.566],
+    text: "Lagăr de concentrare și exterminare. S-au estimat între 78.000 și 235.000 de victime.",
+    img: "https://upload.wikimedia.org/wikipedia/commons/3/38/Majdanek_crematorium.jpg"
+  },
+  {
+    name: "Dachau (Germania)",
+    coords: [48.266, 11.433],
+    text: "Primul lagăr de concentrare nazist, deschis în 1933 pentru prizonieri politici. Peste 41.500 de persoane au murit aici.",
+    img: "https://upload.wikimedia.org/wikipedia/commons/2/2b/Dachau_gate.jpg"
+  },
+  {
+    name: "Pogromul de la Iași (România)",
+    coords: [47.1585, 27.6014],
+    text: "În iunie 1941, peste 13.000 de evrei au fost uciși în Iași, în timpul unui pogrom organizat de autoritățile române, cu sprijin german.",
+    img: "https://upload.wikimedia.org/wikipedia/commons/8/8b/Iasi_Pogrom_victims.jpg"
+  }
+];
+
+locations.forEach(loc => {
+  L.marker(loc.coords, { icon })
+    .addTo(map)
+    .bindPopup(`
+      <b>${loc.name}</b><br>
+      ${loc.text}<br>
+      <img class="popup-img" src="${loc.img}">
+    `);
+});
+
+function checkQuiz() {
+  let score = 0;
+  if (q1c.checked) score++;
+  if (q2c.checked) score++;
+  if (q3c.checked) score++;
+  if (q4c.checked) score++;
+  if (q5c.checked) score++;
+  document.getElementById("result").innerText =
+    "Scorul tău: " + score + "/5";
+}
+</script>
+
+</body>
+</html>
